@@ -1,0 +1,22 @@
+cff-version: 1.2.0
+message: "If you use this software, please cite it using these metadata."
+type: software
+title: "protea-contracts"
+abstract: >-
+  The shared contract package of PROTEA (PROtein functional Embedding-based
+  Annotation): the abstract base classes that plugins implement, the payloads that
+  cross the platform's queues and its web interface, the canonical feature schema with
+  its fingerprint, and pure helpers that every package of the stack imports without
+  the platform.
+authors:
+  - family-names: "Pérez Canales"
+    given-names: "Francisco Miguel"
+    orcid: "https://orcid.org/0009-0008-6422-2303"
+repository-code: "https://github.com/frapercan/protea-contracts"
+url: "https://protea-contracts.readthedocs.io"
+license: Unlicense
+keywords:
+  - "protein function prediction"
+  - "Gene Ontology"
+  - "plugin contracts"
+  - "pydantic"
