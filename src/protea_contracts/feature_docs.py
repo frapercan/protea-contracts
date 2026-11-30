@@ -31,7 +31,7 @@ The six LAFA columns (``classifier_score``, ``classifier_present``,
 ``association_present``) are :attr:`FeatureStatus.DECLARED_ABSENT`: they are
 first-class members of the canonical schema, their producers exist, but no
 producer runs in the default research-dataset export, so the export emits
-``NaN`` for them (``protea.core._leaf_record_builder._LeafRecordBuilder._lafa_default_fields``).
+``NaN`` for them (``protea.core._leaf_record_builder._LeafRecordBuilder._candidate_score_default_fields``).
 See PROTEA ``docs/source/adr/D45-jsonb-blob-feature-governance.rst``. The
 fingerprint pins column *names*, not values or producers, so a booster that
 selects these families passes the schema-sha guard even though the columns
@@ -793,7 +793,7 @@ _DOCS: list[FeatureDoc] = [
             "It defaults to ``False`` on the export payload, so the default "
             "research-dataset export never fills this column."
         ),
-        producer="protea.core.operations.predict_go_terms._classifier.apply_classifier (gated by compute_classifier, default False; export default emits NaN via _lafa_default_fields)",
+        producer="protea.core.operations.predict_go_terms._classifier.apply_classifier (gated by compute_classifier, default False; export default emits NaN via _candidate_score_default_fields)",
         status=FeatureStatus.DECLARED_ABSENT,
         unit="score",
         value_range="producer-dependent; NaN in the default export",
@@ -815,7 +815,7 @@ _DOCS: list[FeatureDoc] = [
             "``compute_classifier`` (default False), so the default export never "
             "fills it."
         ),
-        producer="protea.core.operations.predict_go_terms._classifier.apply_classifier (gated by compute_classifier, default False; export default emits NaN via _lafa_default_fields)",
+        producer="protea.core.operations.predict_go_terms._classifier.apply_classifier (gated by compute_classifier, default False; export default emits NaN via _candidate_score_default_fields)",
         status=FeatureStatus.DECLARED_ABSENT,
         unit="flag",
         value_range="0.0 or 1.0 when produced; NaN in the default export",
@@ -833,7 +833,7 @@ _DOCS: list[FeatureDoc] = [
             "gated by ``compute_self_prior`` (default False), so the default "
             "research-dataset export leaves it at the NaN default."
         ),
-        producer="protea.core.operations.predict_go_terms._post_knn_pipeline.apply_self_prior (gated by compute_self_prior, default False; export default emits NaN via _lafa_default_fields)",
+        producer="protea.core.operations.predict_go_terms._post_knn_pipeline.apply_self_prior (gated by compute_self_prior, default False; export default emits NaN via _candidate_score_default_fields)",
         status=FeatureStatus.DECLARED_ABSENT,
         unit="score",
         value_range="producer-dependent; NaN in the default export",
@@ -852,7 +852,7 @@ _DOCS: list[FeatureDoc] = [
             "gated by ``compute_association`` (default False), so the default "
             "export leaves it at the NaN default."
         ),
-        producer="protea.core.operations.predict_go_terms._post_knn_pipeline.apply_association (gated by compute_association, default False; export default emits NaN via _lafa_default_fields)",
+        producer="protea.core.operations.predict_go_terms._post_knn_pipeline.apply_association (gated by compute_association, default False; export default emits NaN via _candidate_score_default_fields)",
         status=FeatureStatus.DECLARED_ABSENT,
         unit="probability",
         value_range="0.0..1.0 when produced; NaN in the default export",
@@ -868,7 +868,7 @@ _DOCS: list[FeatureDoc] = [
             "restricted to terms in a different GO aspect. Same producer and "
             "gating as ``association_total``."
         ),
-        producer="protea.core.operations.predict_go_terms._post_knn_pipeline.apply_association (gated by compute_association, default False; export default emits NaN via _lafa_default_fields)",
+        producer="protea.core.operations.predict_go_terms._post_knn_pipeline.apply_association (gated by compute_association, default False; export default emits NaN via _candidate_score_default_fields)",
         status=FeatureStatus.DECLARED_ABSENT,
         unit="probability",
         value_range="0.0..1.0 when produced; NaN in the default export",
@@ -883,7 +883,7 @@ _DOCS: list[FeatureDoc] = [
             "producer and gating as ``association_total`` (``compute_association``, "
             "default False), so the default export leaves it at the NaN default."
         ),
-        producer="protea.core.operations.predict_go_terms._post_knn_pipeline.apply_association (gated by compute_association, default False; export default emits NaN via _lafa_default_fields)",
+        producer="protea.core.operations.predict_go_terms._post_knn_pipeline.apply_association (gated by compute_association, default False; export default emits NaN via _candidate_score_default_fields)",
         status=FeatureStatus.DECLARED_ABSENT,
         unit="flag",
         value_range="0.0 or 1.0 when produced; NaN in the default export",
@@ -907,7 +907,7 @@ _DOCS: list[FeatureDoc] = [
             "gated by ``compute_protst`` (default False), so the default "
             "research-dataset export leaves it at the NaN default."
         ),
-        producer="protea.core.operations.predict_go_terms._protst_text.apply_protst_text (gated by compute_protst, default False; export default emits NaN via _lafa_default_fields)",
+        producer="protea.core.operations.predict_go_terms._protst_text.apply_protst_text (gated by compute_protst, default False; export default emits NaN via _candidate_score_default_fields)",
         status=FeatureStatus.DECLARED_ABSENT,
         unit="normalised vote",
         value_range="0.0..1.0 when produced; NaN in the default export",
@@ -931,7 +931,7 @@ _DOCS: list[FeatureDoc] = [
             "``protst_text_score`` (``compute_protst``, default False), so the "
             "default export leaves it at the NaN default."
         ),
-        producer="protea.core.operations.predict_go_terms._protst_text.apply_protst_text (gated by compute_protst, default False; export default emits NaN via _lafa_default_fields)",
+        producer="protea.core.operations.predict_go_terms._protst_text.apply_protst_text (gated by compute_protst, default False; export default emits NaN via _candidate_score_default_fields)",
         status=FeatureStatus.DECLARED_ABSENT,
         unit="fraction",
         value_range="0.0..1.0 when produced; NaN in the default export",
@@ -950,7 +950,7 @@ _DOCS: list[FeatureDoc] = [
             "``interpro_present`` / ``knn_present``. Same producer and gating "
             "as ``protst_text_score`` (``compute_protst``, default False)."
         ),
-        producer="protea.core.operations.predict_go_terms._protst_text.apply_protst_text (gated by compute_protst, default False; export default emits NaN via _lafa_default_fields)",
+        producer="protea.core.operations.predict_go_terms._protst_text.apply_protst_text (gated by compute_protst, default False; export default emits NaN via _candidate_score_default_fields)",
         status=FeatureStatus.DECLARED_ABSENT,
         unit="flag",
         value_range="0.0 or 1.0 when produced; NaN in the default export",
