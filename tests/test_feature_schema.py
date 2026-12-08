@@ -25,7 +25,7 @@ from protea_contracts import (
 
 class TestConstants:
     def test_schema_version(self) -> None:
-        assert SCHEMA_VERSION == "v6"
+        assert SCHEMA_VERSION == "v7"
 
     def test_label_column(self) -> None:
         assert LABEL_COLUMN == "label"
@@ -99,9 +99,16 @@ class TestComputeSchemaSha:
         transfer lever, giving 78 columns. Additive: existing boosters
         select only their own families, so their family-aware schema hash is
         unchanged. Previous golden (v5 / 1.4.0): 4e2c515273d3.
+
+        v7 (2.0.0): adds the nine families of the trees over the sources
+        (source_calibrated, source_raw, source_presence, source_channels,
+        homology_evidence, donor_admission, calibrated_maximum,
+        term_information, own_representation_sources), 57 columns, giving
+        135. Additive: TestTheSourceFamiliesAreAdditive pins every earlier
+        family's hash. Previous golden (v6 / 1.5.0 to 1.8.0): bcb5453c5a0e.
         """
         sha = compute_schema_sha(ALL_FEATURES)
-        assert sha == "bcb5453c5a0e", (
+        assert sha == "8e9b2908e40b", (
             f"ALL_FEATURES sha drifted from golden: got {sha}. "
             "If this change is intended, bump protea-contracts to "
             "the next major and update this golden literal."
@@ -172,3 +179,113 @@ class TestRequiredColumns:
     def test_no_duplicates_in_output(self) -> None:
         cols = required_columns()
         assert len(cols) == len(set(cols))
+
+
+#: The families of release 2.0.0, the trees over the sources.
+SOURCE_FAMILIES: tuple[str, ...] = (
+    "source_calibrated",
+    "source_raw",
+    "source_presence",
+    "source_channels",
+    "homology_evidence",
+    "donor_admission",
+    "calibrated_maximum",
+    "term_information",
+    "own_representation_sources",
+)
+
+#: Every family of schema v6 and its family-aware hash at v6 (release 1.8.0).
+V6_FAMILY_HASHES: dict[str, str] = {
+    "knn": "2fe3931d057a",
+    "knn_distance": "f6ea5e92d92b",
+    "knn_vote": "e367c7e06ba9",
+    "alignment_nw": "0a57f6e09b6b",
+    "alignment_sw": "f72e93f55c20",
+    "length": "a83f8e81bc0e",
+    "taxonomy_pair": "51dab0fe641f",
+    "taxonomy_voters": "d1de464dbc71",
+    "go_context": "1b69f7b6cbf3",
+    "anc2vec_neighbor": "d1524f9815f3",
+    "anc2vec_query": "1bf2c3ef8fbf",
+    "emb_pca": "2f86413268b7",
+    "lineage": "63912e081c1e",
+    "annotation_meta": "4312c5e736f9",
+    "plm_context": "fdf203c71141",
+    "k_neighborhood": "986014db8341",
+    "interpro": "eacb94af5742",
+    "classifier": "b915bce039b0",
+    "self_prior": "1eef4f1189be",
+    "association": "eda50741977c",
+    "protst_text": "16045cecc0f2",
+}
+
+
+class TestTheSourceFamiliesAreAdditive:
+    """Release 2.0.0 adds the source families and moves nothing that was there.
+
+    A booster selects its families and is keyed by their family-aware hash, so
+    every booster trained on the families of v6 keeps its key; only the digest
+    of ALL_FEATURES and SCHEMA_VERSION move.
+    """
+
+    def test_the_families_are_the_earlier_ones_then_the_source_families(self) -> None:
+        assert list(FEATURE_FAMILIES) == [*V6_FAMILY_HASHES, *SOURCE_FAMILIES]
+
+    @pytest.mark.parametrize(("family", "expected"), sorted(V6_FAMILY_HASHES.items()))
+    def test_every_earlier_family_keeps_its_hash(self, family: str, expected: str) -> None:
+        assert compute_feature_schema_sha([family]) == expected
+
+    def test_the_earlier_families_together_keep_their_hash(self) -> None:
+        assert compute_feature_schema_sha(list(V6_FAMILY_HASHES)) == "92ba5a20c135"
+
+    def test_the_source_families_hash(self) -> None:
+        """Pinned like the golden: a source column renamed or moved changes it."""
+        assert compute_feature_schema_sha(list(SOURCE_FAMILIES)) == "68ad0ab7d88b"
+
+    def test_no_source_column_belongs_to_an_earlier_family(self) -> None:
+        earlier = set().union(*(FEATURE_FAMILIES[f] for f in V6_FAMILY_HASHES))
+        source = set().union(*(FEATURE_FAMILIES[f] for f in SOURCE_FAMILIES))
+        assert not earlier & source
+        assert earlier | source == set(ALL_FEATURES)
+
+    def test_the_source_columns_follow_the_earlier_ones_in_each_list(self) -> None:
+        """v6's 73 numeric and 5 categorical columns keep their positions."""
+        source = set().union(*(FEATURE_FAMILIES[f] for f in SOURCE_FAMILIES))
+        assert not source & set(NUMERIC_FEATURES[:73])
+        assert set(NUMERIC_FEATURES[73:]) <= source
+        assert CATEGORICAL_FEATURES[:5] == [
+            "qualifier",
+            "evidence_code",
+            "taxonomic_relation",
+            "aspect",
+            "plm_id",
+        ]
+        assert set(CATEGORICAL_FEATURES[5:]) <= source
+        assert len(NUMERIC_FEATURES) + len(CATEGORICAL_FEATURES) == 135
+
+    def test_the_categorical_source_columns(self) -> None:
+        assert CATEGORICAL_FEATURES[5:] == [
+            "channel_own_annotations",
+            "channel_homology_vote",
+            "channel_neighbor",
+            "donor_route",
+            "donor_identity_band",
+            "maximum_winner",
+        ]
+
+    def test_each_source_has_its_calibrated_raw_and_presence_columns(self) -> None:
+        """Own annotations score every own term 1 (no raw column); the term-frequency
+        prior proposes every term above its floor (no presence flag)."""
+        columns = set(ALL_FEATURES)
+        sources = [c.removeprefix("calibrated_") for c in columns if c.startswith("calibrated_")]
+        assert len(sources) == 13
+        for source in sources:
+            assert (f"raw_{source}" in columns) is (source != "own_annotations"), source
+            assert (f"present_{source}" in columns) is (source != "term_frequency"), source
+
+    def test_the_own_representation_sources_are_a_family_of_their_own(self) -> None:
+        assert FEATURE_FAMILIES["own_representation_sources"] == [
+            f"{kind}_{source}"
+            for source in ("theme_count_map", "residue_words_neighbor", "theme_mass_neighbor")
+            for kind in ("calibrated", "raw", "present")
+        ]

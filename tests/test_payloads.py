@@ -329,13 +329,14 @@ class TestTheSearchSpaceIsNamed:
     know is refused rather than read as no transform.
     """
 
-    def test_the_vocabulary_is_the_five_accepted_names(self) -> None:
+    def test_the_vocabulary_is_the_six_accepted_names(self) -> None:
         assert get_args(EmbeddingTransform) == (
             "center",
             "standardize",
             "whiten",
             "remove_dominant_directions",
             "remove_dominant_directions_fixed_count",
+            "whiten_above_storage_noise",
         )
 
     @_BOTH_PAYLOADS
@@ -353,6 +354,7 @@ class TestTheSearchSpaceIsNamed:
             "whiten",
             "remove_dominant_directions",
             "remove_dominant_directions_fixed_count",
+            "whiten_above_storage_noise",
         ],
     )
     def test_each_transform_travels_in_the_dump(

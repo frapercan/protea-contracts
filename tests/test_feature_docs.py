@@ -8,7 +8,11 @@ feature schema, so a missing or orphaned doc fails in ``pytest`` as well as in
 from __future__ import annotations
 
 from protea_contracts import FEATURE_DOCS, FeatureDoc, FeatureStatus
-from protea_contracts.feature_schema import ALL_FEATURES, FEATURE_FAMILIES
+from protea_contracts.feature_schema import (
+    ALL_FEATURES,
+    CATEGORICAL_FEATURES,
+    FEATURE_FAMILIES,
+)
 
 
 class TestNoDrift:
@@ -75,6 +79,35 @@ class TestDocContent:
             assert FEATURE_DOCS[name].status is FeatureStatus.DECLARED_ABSENT, (
                 f"{name} should be DECLARED_ABSENT per ADR-D45"
             )
+
+    def test_the_source_columns_are_declared_absent(self) -> None:
+        """The retrieval-path export emits NaN for them (ADR-D45)."""
+        families = (
+            "source_calibrated",
+            "source_raw",
+            "source_presence",
+            "source_channels",
+            "homology_evidence",
+            "donor_admission",
+            "calibrated_maximum",
+            "term_information",
+            "own_representation_sources",
+        )
+        names = [name for family in families for name in FEATURE_FAMILIES[family]]
+        assert len(names) == 57
+        for name in names:
+            doc = FEATURE_DOCS[name]
+            assert doc.status is FeatureStatus.DECLARED_ABSENT, name
+            assert doc.notes and "NaN" in doc.notes, name
+
+    def test_every_categorical_column_says_so(self) -> None:
+        for name in CATEGORICAL_FEATURES[5:]:
+            assert "Categorical" in FEATURE_DOCS[name].definition, name
+
+    def test_the_docs_are_plain_ascii(self) -> None:
+        for doc in FEATURE_DOCS.values():
+            for text in (doc.summary, doc.definition, doc.producer, doc.notes or ""):
+                assert text.isascii(), f"{doc.name}: {text!r}"
 
     def test_docs_are_immutable(self) -> None:
         import dataclasses

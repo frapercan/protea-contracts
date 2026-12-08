@@ -57,6 +57,13 @@ SelfExclusion = Literal["none", "sequence", "accession", "accession_after_retrie
 #: - ``"whiten"`` centres and gives every direction unit variance, through a
 #:   covariance shrunk by Ledoit-Wolf, so no free parameter decides how much the
 #:   estimate is trusted.
+#: - ``"whiten_above_storage_noise"`` centres and gives every direction unit
+#:   variance through the covariance's own eigenvalues, each floored at the
+#:   rounding variance of the bank's float16 storage: a direction that varies less
+#:   than storing the vectors adds is scaled as if it varied that much, so the
+#:   rounding is never amplified into a direction of its own. The space
+#:   statistics count such directions; where they find none it equals whitening
+#:   without shrinkage.
 #: - ``"remove_dominant_directions"`` centres and removes the leading principal
 #:   directions, as many as the scree elbow of the bank's spectrum chooses: the
 #:   literature's all-but-the-top, with the number of directions read from the
@@ -71,6 +78,7 @@ EmbeddingTransform = Literal[
     "whiten",
     "remove_dominant_directions",
     "remove_dominant_directions_fixed_count",
+    "whiten_above_storage_noise",
 ]
 
 #: The evidence channel of an annotation at a cut, as PROTEA partitions GOA rows

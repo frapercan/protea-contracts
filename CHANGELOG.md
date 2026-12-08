@@ -8,6 +8,72 @@ Because every consumer in the PROTEA stack pins this package, breaking changes
 (removed or renamed exports, payload field changes, ABC signature changes, or a
 moved `compute_schema_sha` / `axis_tuple_shortid` digest) require a major bump.
 
+## [2.0.0]
+
+The feature schema gains the columns of the trees over the sources: for each
+candidate (protein, GO term) of a window, what a stack of calibrated sources
+stored about it. The digest of `ALL_FEATURES` moves, so the release is major.
+Every family that was there keeps its columns and its family-aware hash, so a
+booster trained on them keeps its key; a consumer that selects the whole of
+`ALL_FEATURES` needs the 57 new columns, NaN where it has nothing for them.
+
+### Added
+
+- Nine feature families, 57 columns: schema `v7`, 135 columns.
+  - `source_calibrated`: each source's calibrated probability for the
+    candidate, and `sources_proposing`, how many sources propose it. The
+    sources are the protein's own annotations, the homology vote, the nearest
+    neighbour, the term-frequency prior, the own-annotation ranker, the
+    per-term logistic and multilayer perceptron heads, the count map, the own
+    sequence encoder's neighbour and co-annotation.
+  - `source_raw`: each source's score before calibration (none for own
+    annotations, which score every own term 1).
+  - `source_presence`: whether each source proposes the candidate (none for
+    the term-frequency prior, which proposes every term above its floor).
+  - `source_channels`: the evidence channel of the best supporting row of own
+    annotations, the homology vote and the nearest neighbour (categorical),
+    and how many channels support the candidate.
+  - `homology_evidence`: the homology vote's best voter for the term (local
+    and global identity, bit score, log10 e-value, whether a twin), the
+    protein's total vote weight and the voters carrying the term.
+  - `donor_admission`: the best donor's admission route and identity band
+    (categorical).
+  - `calibrated_maximum`: the largest calibrated probability, the source it
+    came from (categorical), and the runner-up.
+  - `term_information`: the term's information accretion on the window.
+  - `own_representation_sources`: the calibrated, raw and presence columns of
+    the sources over the ladder's own label-free representations (the count
+    map over lexicon themes, the nearest neighbours by five-residue words and
+    by theme mass), a family of their own so a booster can leave them out.
+
+  Each column has its `FeatureDoc`, declared absent in the retrieval-path
+  research-dataset export, which emits NaN for every one of them; the export
+  over a window's stored sources fills them.
+- `whiten_above_storage_noise`, an `EmbeddingTransform` value: whitening
+  through the covariance's own eigenvalues, each floored at the rounding
+  variance of the bank's float16 storage. The space statistics PROTEA recorded
+  for 17 bank configurations (revision `ce227f85`) count eigenvalues below
+  Ledoit-Wolf's shrinkage floor or below that rounding variance in 11 of them,
+  so whitening has a second value beside `whiten`.
+- The package metadata names its homepage, repository, documentation,
+  changelog and issue tracker.
+
+### Changed
+
+- `SCHEMA_VERSION` `v6` to `v7`; `compute_schema_sha(ALL_FEATURES)`
+  `bcb5453c5a0e` to `8e9b2908e40b`. The 21 earlier families keep their
+  family-aware hashes, which a test now pins one by one.
+- `NUMERIC_FEATURES` gains 51 columns after its 73 and
+  `CATEGORICAL_FEATURES` six after its five; no earlier column moves within
+  its list.
+- One version string: `pyproject.toml` holds it, `protea_contracts.__version__`
+  and the documentation read it from the installed distribution, and a test
+  checks that the README's status line and this file's newest entry agree.
+- The schema fork guard compares a pull request into `develop` with `main`
+  only when `main` holds commits the pull request lacks. `develop` is the
+  trunk and each release fast-forwards `main` to it, so while `main` is an
+  ancestor a schema change only leads the last release.
+
 ## [1.8.0]
 
 The predict payloads can now name what a comparison with the literature's

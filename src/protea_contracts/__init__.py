@@ -1,5 +1,8 @@
 """Shared contract surface for the PROTEA stack."""
 
+from importlib.metadata import PackageNotFoundError
+from importlib.metadata import version as _distribution_version
+
 from protea_contracts.annotation_source import AnnotationSource
 from protea_contracts.axis_tuple import (
     CANONICAL_AXIS_KEYS,
@@ -51,7 +54,13 @@ from protea_contracts.records import (
     UniProtProteinRecord,
 )
 
-__version__ = "1.8.0"
+#: The installed distribution's version. pyproject.toml holds the one version
+#: string; a source tree read without installing it (the fork guard reads the
+#: schema that way) has no distribution and reports "0+unknown".
+try:
+    __version__ = _distribution_version("protea-contracts")
+except PackageNotFoundError:
+    __version__ = "0+unknown"
 
 __all__ = [
     "ALL_FEATURES",
