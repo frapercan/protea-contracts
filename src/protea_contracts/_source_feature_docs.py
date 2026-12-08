@@ -124,7 +124,9 @@ _CHANNELS_BEHIND = (
     "that channel; one that reads several and records the channels behind each "
     "term (the own annotations record a channel mask per term) through the "
     "channels it records for the candidate; one that reads several and records "
-    "none through recipe_channels."
+    "none through recipe_channels. Only the recipe's channels are read (truth, "
+    "curated, phylogenetic, orthology_electronic, reviewed_field_electronic): "
+    "signature_electronic, stored and never read by the recipe, is not."
 )
 
 
@@ -136,15 +138,14 @@ def _channel_doc(source: str) -> FeatureDoc:
         definition=(
             f"The channel through which the sub-source whose probability "
             f"calibrated_{source} took supports the candidate. {_CHANNELS_BEHIND} "
-            "Several channels give the first in the evidence-channel order (truth, "
-            "curated, phylogenetic, orthology_electronic, reviewed_field_electronic, "
-            "signature_electronic). Empty when no sub-source of the source proposes "
-            "the candidate. Categorical."
+            "Several channels give the first in that order. Missing (null) when no "
+            "sub-source of the source proposes the candidate through a channel read. "
+            "Categorical."
         ),
         producer=_SOURCES_PRODUCER,
         status=FeatureStatus.DECLARED_ABSENT,
         unit=None,
-        value_range="an evidence channel, or recipe_channels; empty when absent",
+        value_range="an evidence channel, or recipe_channels; null when absent",
         notes=f"Categorical feature. {_SOURCES_NOTE}",
     )
 
@@ -157,7 +158,8 @@ def _channels_proposing_doc(source: str) -> FeatureDoc:
         definition=(
             "The number of distinct channels through which the source's sub-sources "
             f"that propose the candidate support it. {_CHANNELS_BEHIND} 0 when no "
-            "sub-source proposes the candidate; NaN when the stack has no such source."
+            "sub-source proposes the candidate through a channel read; NaN when the "
+            "stack has no such source."
         ),
         producer=_SOURCES_PRODUCER,
         status=FeatureStatus.DECLARED_ABSENT,
