@@ -65,6 +65,21 @@ jobs:
             exit 0
           fi
 
+          # develop is the trunk and main the release branch, which each
+          # release fast-forwards to develop. While main is an ancestor of this
+          # pull request, the pull request only leads the last release, and the
+          # next release carries its schema to main: the two branches cannot
+          # come to mean two things. A schema change into develop is then
+          # compared with nothing, or no release that moves the schema could
+          # ever be prepared. Only a main holding commits this pull request
+          # lacks is a fork, and then the comparison runs.
+          if [ "${BASE_REF}" = "develop" ] && git merge-base --is-ancestor "origin/${OTHER}" HEAD; then
+            echo "main is an ancestor of this pull request: develop leads the last"
+            echo "release, and the next release fast-forwards main to it."
+            echo "Nothing to compare."
+            exit 0
+          fi
+
           echo "This pull request targets ${BASE_REF}; comparing against ${OTHER}."
 
           # Extract each ref's package into a scratch directory and read its

@@ -20,7 +20,7 @@ from protea_contracts._hashing import short_sha
 
 #: Bumping any of the constants below or this version forces a major
 #: ``protea-contracts`` release.
-SCHEMA_VERSION = "v6"
+SCHEMA_VERSION = "v7"
 
 #: Numeric features computed per (query, candidate GO term).
 #: ``k_context`` is injected at pool-stage time (not in parquet); it
@@ -135,6 +135,73 @@ NUMERIC_FEATURES: list[str] = [
     "protst_text_score",
     "protst_vote_fraction",
     "protst_present",
+    # The trees over the sources (v7): a candidate's evidence across a stack of
+    # sources, read from what each source stored on a window. Filled by the export
+    # over a window's stored sources; the retrieval-path export emits NaN for them.
+    # Each source's calibrated probability, and how many sources propose the term.
+    "calibrated_own_annotations",
+    "calibrated_homology_vote",
+    "calibrated_neighbor",
+    "calibrated_term_frequency",
+    "calibrated_own_annotations_ranked",
+    "calibrated_head_per_term_logistic",
+    "calibrated_head_multilayer_perceptron",
+    "calibrated_count_map",
+    "calibrated_own_encoder_neighbor",
+    "calibrated_co_annotation",
+    "sources_proposing",
+    # Each source's own score before calibration. Own annotations score every own
+    # term 1, so they have no raw column.
+    "raw_homology_vote",
+    "raw_neighbor",
+    "raw_term_frequency",
+    "raw_own_annotations_ranked",
+    "raw_head_per_term_logistic",
+    "raw_head_multilayer_perceptron",
+    "raw_count_map",
+    "raw_own_encoder_neighbor",
+    "raw_co_annotation",
+    # Whether each source proposes the term at all. The term-frequency prior proposes
+    # every term above its floor, so it has no presence flag.
+    "present_own_annotations",
+    "present_homology_vote",
+    "present_neighbor",
+    "present_own_annotations_ranked",
+    "present_head_per_term_logistic",
+    "present_head_multilayer_perceptron",
+    "present_count_map",
+    "present_own_encoder_neighbor",
+    "present_co_annotation",
+    # How many evidence channels support the term, for the three sources read by
+    # channel (the best supporting row's channel is categorical, below).
+    "channels_proposing_own_annotations",
+    "channels_proposing_homology_vote",
+    "channels_proposing_neighbor",
+    # The homology vote's best voter for the term, and the target's vote totals.
+    "homology_identity_local",
+    "homology_identity_global",
+    "homology_bits",
+    "homology_log10_evalue",
+    "homology_total_weight",
+    "homology_hits_carrying",
+    "homology_twin",
+    # The largest calibrated probability over every sub-source, and the next one.
+    "maximum_calibrated",
+    "maximum_runner_up",
+    # The term's information accretion on the window.
+    "information_accretion",
+    # The sources over the ladder's own label-free representations of a sequence:
+    # the count map over lexicon themes, and the nearest neighbours by standardised
+    # five-residue words and by lexicon theme mass.
+    "calibrated_theme_count_map",
+    "raw_theme_count_map",
+    "present_theme_count_map",
+    "calibrated_residue_words_neighbor",
+    "raw_residue_words_neighbor",
+    "present_residue_words_neighbor",
+    "calibrated_theme_mass_neighbor",
+    "raw_theme_mass_neighbor",
+    "present_theme_mass_neighbor",
 ]
 
 #: Embedding-PCA projection dimensionality. Must equal the number of
@@ -153,6 +220,15 @@ CATEGORICAL_FEATURES: list[str] = [
     "taxonomic_relation",
     "aspect",
     "plm_id",
+    # The trees over the sources (v7): the evidence channel of each channel-read
+    # source's best supporting row, the best donor's admission route and identity
+    # band, and the source the calibrated maximum took.
+    "channel_own_annotations",
+    "channel_homology_vote",
+    "channel_neighbor",
+    "donor_route",
+    "donor_identity_band",
+    "maximum_winner",
 ]
 
 #: Concatenation of numeric + categorical, in the order LightGBM expects
@@ -262,6 +338,81 @@ FEATURE_FAMILIES: dict[str, list[str]] = {
     # feature, and a presence flag distinguishing a true zero from an absent
     # source).
     "protst_text": ["protst_text_score", "protst_vote_fraction", "protst_present"],
+    # The trees over the sources (v7, release 2.0.0). Additive in the same way:
+    # every family above keeps its columns, so a booster that selects only those
+    # keeps its family-aware hash; ALL_FEATURES, its digest and SCHEMA_VERSION
+    # move. Each candidate is a (protein, GO term) row some source of a declared
+    # stack proposes on a window, and these columns read what the sources stored
+    # about it. A source the stack lacks leaves its columns NaN.
+    "source_calibrated": [
+        "calibrated_own_annotations",
+        "calibrated_homology_vote",
+        "calibrated_neighbor",
+        "calibrated_term_frequency",
+        "calibrated_own_annotations_ranked",
+        "calibrated_head_per_term_logistic",
+        "calibrated_head_multilayer_perceptron",
+        "calibrated_count_map",
+        "calibrated_own_encoder_neighbor",
+        "calibrated_co_annotation",
+        "sources_proposing",
+    ],
+    "source_raw": [
+        "raw_homology_vote",
+        "raw_neighbor",
+        "raw_term_frequency",
+        "raw_own_annotations_ranked",
+        "raw_head_per_term_logistic",
+        "raw_head_multilayer_perceptron",
+        "raw_count_map",
+        "raw_own_encoder_neighbor",
+        "raw_co_annotation",
+    ],
+    "source_presence": [
+        "present_own_annotations",
+        "present_homology_vote",
+        "present_neighbor",
+        "present_own_annotations_ranked",
+        "present_head_per_term_logistic",
+        "present_head_multilayer_perceptron",
+        "present_count_map",
+        "present_own_encoder_neighbor",
+        "present_co_annotation",
+    ],
+    "source_channels": [
+        "channel_own_annotations",
+        "channel_homology_vote",
+        "channel_neighbor",
+        "channels_proposing_own_annotations",
+        "channels_proposing_homology_vote",
+        "channels_proposing_neighbor",
+    ],
+    "homology_evidence": [
+        "homology_identity_local",
+        "homology_identity_global",
+        "homology_bits",
+        "homology_log10_evalue",
+        "homology_total_weight",
+        "homology_hits_carrying",
+        "homology_twin",
+    ],
+    "donor_admission": ["donor_route", "donor_identity_band"],
+    "calibrated_maximum": ["maximum_calibrated", "maximum_winner", "maximum_runner_up"],
+    "term_information": ["information_accretion"],
+    # The sources over the ladder's own label-free representations, a family of
+    # their own so a booster selects them or not: they enter a stack either as
+    # calibrated sub-sources or only as these columns.
+    "own_representation_sources": [
+        "calibrated_theme_count_map",
+        "raw_theme_count_map",
+        "present_theme_count_map",
+        "calibrated_residue_words_neighbor",
+        "raw_residue_words_neighbor",
+        "present_residue_words_neighbor",
+        "calibrated_theme_mass_neighbor",
+        "raw_theme_mass_neighbor",
+        "present_theme_mass_neighbor",
+    ],
 }
 
 #: Reserved column names: present in every parquet dump alongside the

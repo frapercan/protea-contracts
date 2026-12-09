@@ -254,6 +254,23 @@ def _simulate_dump_record(flags: dict[str, bool]) -> set[str]:
         ]
     )
 
+    # The trees over the sources (v7, release 2.0.0). The retrieval-path dump
+    # emits every column of the nine source families as NaN (a categorical
+    # one as null): the export over a window's stored sources is the one that
+    # fills them. The columns are present either way, whatever the flags.
+    for family in (
+        "source_calibrated",
+        "source_raw",
+        "source_presence",
+        "source_channels",
+        "homology_evidence",
+        "donor_admission",
+        "calibrated_maximum",
+        "term_information",
+        "own_representation_sources",
+    ):
+        produced.update(_feature_schema.FEATURE_FAMILIES[family])
+
     # Touch ``flags`` so static analysers do not flag the parameter as
     # unused; the value is intentionally ignored because every column
     # is unconditional today.

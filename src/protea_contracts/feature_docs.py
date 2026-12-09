@@ -21,7 +21,8 @@ Governance
 declared feature lacks a :class:`FeatureDoc`, if a doc names a column that is
 not declared, or if a doc's ``family`` disagrees with
 :data:`feature_schema.FEATURE_FAMILIES`. That drift lint is what keeps this
-file honest as the schema evolves.
+file honest as the schema evolves. The docs of the source families (release
+2.0.0) are written in ``_source_feature_docs.py`` and registered here.
 
 Provenance note (ADR-D45)
 =========================
@@ -305,10 +306,7 @@ _DOCS: list[FeatureDoc] = [
         name="gaps_pct_nw",
         family="alignment_nw",
         summary="Gap percentage of the global (Needleman-Wunsch) alignment.",
-        definition=(
-            "Fraction of the NW alignment columns that are gaps in either "
-            "sequence."
-        ),
+        definition=("Fraction of the NW alignment columns that are gaps in either sequence."),
         producer=f"{_FENG}.compute_alignment (parasail NW), assembled by {_LEAF}._alignment_fields",
         status=FeatureStatus.PRODUCED,
         unit="fraction",
@@ -319,10 +317,7 @@ _DOCS: list[FeatureDoc] = [
         name="alignment_length_nw",
         family="alignment_nw",
         summary="Length of the global (Needleman-Wunsch) alignment.",
-        definition=(
-            "Number of columns in the NW global alignment (matched positions "
-            "plus gaps)."
-        ),
+        definition=("Number of columns in the NW global alignment (matched positions plus gaps)."),
         producer=f"{_FENG}.compute_alignment (parasail NW), assembled by {_LEAF}._alignment_fields",
         status=FeatureStatus.PRODUCED,
         unit="residues",
@@ -1087,8 +1082,7 @@ _DOCS: list[FeatureDoc] = [
         name="lineage_ancestor_of_count",
         family="lineage",
         summary=(
-            "How many of the protein's known terms have this candidate among "
-            "their ancestors."
+            "How many of the protein's known terms have this candidate among their ancestors."
         ),
         definition=(
             "Number of pre-cutoff known terms whose ancestor closure contains "
@@ -1103,10 +1097,7 @@ _DOCS: list[FeatureDoc] = [
     FeatureDoc(
         name="lineage_descendant_of_count",
         family="lineage",
-        summary=(
-            "How many of the protein's known terms are ancestors of this "
-            "candidate."
-        ),
+        summary=("How many of the protein's known terms are ancestors of this candidate."),
         definition=(
             "Number of pre-cutoff known terms present in the candidate's "
             "ancestor closure, minus one when the candidate is itself a known "
@@ -1119,7 +1110,11 @@ _DOCS: list[FeatureDoc] = [
     ),
 ]
 
+# The source families' docs (release 2.0.0) live in their own module, built from the
+# two types above: imported once those exist, so the registry holds every column.
+from protea_contracts._source_feature_docs import SOURCE_FEATURE_DOCS  # noqa: E402
+
 #: Single source of truth for feature documentation. Maps each canonical
 #: column name to its :class:`FeatureDoc`. The drift lint asserts this covers
 #: exactly :data:`feature_schema.ALL_FEATURES`.
-FEATURE_DOCS: Mapping[str, FeatureDoc] = {doc.name: doc for doc in _DOCS}
+FEATURE_DOCS: Mapping[str, FeatureDoc] = {doc.name: doc for doc in _DOCS + SOURCE_FEATURE_DOCS}

@@ -14,10 +14,12 @@ project = "protea-contracts"
 author = "Francisco Miguel Pérez Canales"
 copyright = "2026, Francisco Miguel Pérez Canales"
 
+# pyproject.toml holds the one version string; a tree built without installing
+# the package has no version to show.
 try:
     release = _pkg_version("protea-contracts")
 except Exception:
-    release = "0.1.0"
+    release = "0+unknown"
 version = release
 
 # ── Extensions ───────────────────────────────────────────────
