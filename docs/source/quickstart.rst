@@ -9,9 +9,15 @@ behind these steps, read :doc:`concepts` first.
 Install
 -------
 
+``protea-contracts`` is not on PyPI yet. Install it from the repository,
+pinned to a commit, so the command can only ever fetch this code: a bare
+``pip install protea-contracts`` would resolve to whatever package someone
+registers under that name. The line below pins the 2.0.0 contract (commit
+``9cd4acb``); pin another commit to install another version.
+
 .. code-block:: bash
 
-   pip install protea-contracts
+   pip install "protea-contracts @ git+https://github.com/frapercan/protea-contracts@9cd4acbd3f9a6106c002a904dfa1466b1d278380"
 
 The package pulls only ``pydantic``, ``numpy`` and ``pyarrow``. It never
 imports ``sqlalchemy``, ``fastapi``, ``torch`` or ``protea-core``, so it

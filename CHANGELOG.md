@@ -8,6 +8,15 @@ Because every consumer in the PROTEA stack pins this package, breaking changes
 (removed or renamed exports, payload field changes, ABC signature changes, or a
 moved `compute_schema_sha` / `axis_tuple_shortid` digest) require a major bump.
 
+## [Unreleased]
+
+### Documentation
+
+- The README and the quickstart install the package from the repository, pinned
+  to a commit, instead of `pip install protea-contracts`: the package is not on
+  PyPI yet, so the bare name would install whatever someone registers under it.
+  The PyPI badge is removed until the first release is published.
+
 ## [2.0.0]
 
 The feature schema gains the columns of the trees over the sources: for each
